@@ -11,7 +11,7 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 **Тип:** `io.github.onecdevops.OnecBuildTask`\
 **Зависит от:** `onecCreateInfobase`
 
-Собирает файл проекта в каталог `build/onec`.
+Собирает файл проекта в каталог `build/bin`.
 
 - Входы: файлы `srcDir` и полная версия используемой платформы, а для проекта 1С:EDT - ещё и
   версия 1С:EDT. Если поставить другую сборку платформы, под которую подходит `platformVersion`,
@@ -25,7 +25,8 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 
 **Тип:** `io.github.onecdevops.OnecCreateInfobaseTask`
 
-Создаёт пустую информационную базу `build/onec/infobase`, в которой собирает `onecBuild`.
+Создаёт пустую файловую информационную базу-шаблон `build/infobases/build`, копию которой
+использует `onecBuild`.
 
 Выполняется один раз и дальше остаётся `UP-TO-DATE` до `clean` или до перехода на другую сборку
 платформы. Группы у неё нет, поэтому `./gradlew tasks` показывает её только с `--all`.
@@ -34,18 +35,18 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 
 **Тип:** `io.github.onecdevops.OnecInstallationsTask`
 
-Показывает найденные установки платформы и 1С:EDT и отмечает те, на которых пойдёт сборка.
-Выполняется каждый раз, потому что установки на машине могут меняться:
+Показывает найденные установки платформы и 1С:EDT, их версии, пути и источники. Задача не требует
+указания `platformVersion` и `edtVersion` и выполняется при каждом запуске, потому что установки
+на машине могут меняться:
 
 ```text
-1C:Enterprise platform, requested: 8.3.25
+ + 1C:Enterprise (8.3.27.2490)
+     | Location:           C:\Program Files\1cv8\8.3.27.2490
+     | Detected by:        Common 1C:Enterprise locations
 
-* 8.3.25.1633   C:\Program Files\1cv8\8.3.25.1633   standard location
-  8.3.27.2342   C:\Program Files\1cv8\8.3.27.2342   standard location
-
-1C:EDT, requested: 2026.2
-
-* 2026.2.2   C:\Users\me\AppData\Local\1C\1cedtstart\installations\1C_EDT 2026.2\1cedt   standard location
+ + 1C:EDT (2026.2.2)
+     | Location:           C:\Users\me\AppData\Local\1C\1cedtstart\installations\1C_EDT 2026.2\1cedt
+     | Detected by:        Common 1C:EDT locations
 ```
 
 ## Задачи жизненного цикла {/* #lifecycle-tasks */}

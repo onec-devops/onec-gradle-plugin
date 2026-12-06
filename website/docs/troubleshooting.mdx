@@ -9,13 +9,10 @@ import TabItem from '@theme/TabItem';
 
 This page covers common problems with the plugin and how to fix them.
 
-## Error: `1C:Enterprise platform … with ibcmd not found` {/* #platform-not-found */}
+## Error: `No installation matching 1C:Enterprise platform version … found` {/* #platform-not-found */}
 
 ```text
-1C:Enterprise platform 8.3.25 with ibcmd not found, looked in:
-  C:\Program Files\1cv8  (standard location)
-  C:\Program Files (x86)\1cv8  (standard location)
-List the installations in the Gradle property onec.platform.installations.paths, or name the environment variables that point to them in onec.platform.installations.fromEnv (ONEC_HOME by default).
+No installation matching 1C:Enterprise platform version 8.3.25 found
 ```
 
 The plugin can't find a platform installation that matches `platformVersion`.
@@ -27,7 +24,14 @@ To fix this issue:
    standard locations, add its path to the `onec.platform.installations.paths` Gradle property. For
    details, see [Gradle Properties](./reference/gradle-properties.mdx).
 
-## Error: `1C:EDT … with 1cedtcli not found` {/* #edt-not-found */}
+Run `./gradlew onecInstallations --info` to see messages about rejected auto-detected paths. The
+plugin logs invalid paths supplied through Gradle properties or environment variables at `WARN`.
+
+## Error: `No installation matching 1C:EDT version … found` {/* #edt-not-found */}
+
+```text
+No installation matching 1C:EDT version 2026.2 found
+```
 
 The plugin can't find a 1C:EDT installation that matches `edtVersion`.
 
@@ -37,6 +41,9 @@ To fix this issue:
 2. If the required version is missing, install it. If 1C:EDT is installed outside the standard
    locations, add its path to the `onec.edt.installations.paths` Gradle property. For details, see
    [Gradle Properties](./reference/gradle-properties.mdx).
+
+Run `./gradlew onecInstallations --info` to see messages about rejected auto-detected paths. The
+plugin logs invalid paths supplied through Gradle properties or environment variables at `WARN`.
 
 ## Error: `'onec.platformVersion' is not set` {/* #version-not-set */}
 

@@ -71,10 +71,10 @@ jobs:
         with:
           name: onec
           path: |
-            **/build/onec/*.cf
-            **/build/onec/*.cfe
-            **/build/onec/*.epf
-            **/build/onec/*.erf
+            **/build/bin/*.cf
+            **/build/bin/*.cfe
+            **/build/bin/*.epf
+            **/build/bin/*.erf
 ```
 
 To learn how to validate the Gradle Wrapper, show a build report in the job summary, or build on
@@ -96,10 +96,10 @@ build:
     - ./gradlew build
   artifacts:
     paths:
-      - "**/build/onec/*.cf"
-      - "**/build/onec/*.cfe"
-      - "**/build/onec/*.epf"
-      - "**/build/onec/*.erf"
+      - "**/build/bin/*.cf"
+      - "**/build/bin/*.cfe"
+      - "**/build/bin/*.epf"
+      - "**/build/bin/*.erf"
   cache:
     key: $CI_COMMIT_REF_SLUG
     paths:

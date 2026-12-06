@@ -6,11 +6,24 @@ description: "Свойства Gradle, которыми настраиваетс
 
 Плагин поддерживает следующие свойства Gradle.
 
+## `onec.edt.installations.auto-detect` {/* #onec-edt-installations-auto-detect */}
+
+**По умолчанию:** `true`
+
+Включает поиск 1С:EDT в [стандартных каталогах](./extension.mdx#edtversion). При значении `false`
+плагин ищет установки только по `onec.edt.installations.paths` и `onec.edt.installations.fromEnv`.
+
+```properties
+onec.edt.installations.auto-detect=false
+```
+
 ## `onec.edt.installations.fromEnv` {/* #onec-edt-installations-fromenv */}
 
 **По умолчанию:** `EDT_HOME`
 
-Переменные окружения, в каждой из которых один путь к установке 1С:EDT.
+Переменные окружения с путями к установкам 1С:EDT, перечисленные через запятую. Каждая переменная
+задаёт путь к каталогу установки или к каталогу с несколькими установками. Свойство заменяет
+значение по умолчанию: чтобы сохранить поиск по `EDT_HOME`, включите её в список.
 
 ```properties
 onec.edt.installations.fromEnv=EDT_HOME,EDT_2026
@@ -20,17 +33,31 @@ onec.edt.installations.fromEnv=EDT_HOME,EDT_2026
 
 **По умолчанию:** нет
 
-Каталоги установленной 1С:EDT или каталоги, где установлено несколько её версий.
+Каталоги установок 1С:EDT или каталоги с несколькими её установками, перечисленные через запятую.
 
 ```properties
 onec.edt.installations.paths=D:/1C/EDT
+```
+
+## `onec.platform.installations.auto-detect` {/* #onec-platform-installations-auto-detect */}
+
+**По умолчанию:** `true`
+
+Включает поиск платформы в [стандартных каталогах](./extension.mdx#platformversion). При значении
+`false` плагин ищет установки только по `onec.platform.installations.paths` и
+`onec.platform.installations.fromEnv`.
+
+```properties
+onec.platform.installations.auto-detect=false
 ```
 
 ## `onec.platform.installations.fromEnv` {/* #onec-platform-installations-fromenv */}
 
 **По умолчанию:** `ONEC_HOME`
 
-Переменные окружения, в каждой из которых один путь к установке платформы.
+Переменные окружения с путями к установкам платформы, перечисленные через запятую. Каждая
+переменная задаёт путь к каталогу установки или к каталогу с несколькими установками. Свойство
+заменяет значение по умолчанию: чтобы сохранить поиск по `ONEC_HOME`, включите её в список.
 
 ```properties
 onec.platform.installations.fromEnv=ONEC_HOME,V8_HOME
@@ -40,7 +67,8 @@ onec.platform.installations.fromEnv=ONEC_HOME,V8_HOME
 
 **По умолчанию:** нет
 
-Каталоги установленной платформы или каталоги, где установлено несколько её версий.
+Каталоги установок платформы или каталоги с несколькими её установками, перечисленные через
+запятую.
 
 ```properties
 onec.platform.installations.paths=D:/1cv8,E:/1C/8.3.25.1633

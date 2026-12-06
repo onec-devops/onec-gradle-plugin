@@ -247,7 +247,7 @@ Run the build:
 </TabItem>
 </Tabs>
 
-When the build finishes with `BUILD SUCCESSFUL`, the artifact is in `build/onec/my-project.cf`.
+When the build finishes with `BUILD SUCCESSFUL`, the artifact is in `build/bin/my-project.cf`.
 Building a 1C:EDT project launches 1C:EDT, so even a small project takes about a minute.
 
 If the source code hasn't changed, the next build is skipped and the build task is marked
@@ -279,8 +279,8 @@ base {
 </TabItem>
 </Tabs>
 
-The next build produces `build/onec/configuration.cf`. The file with the old name remains in
-`build/onec/` until you run `./gradlew clean`.
+The next build produces `build/bin/configuration.cf`. The file with the old name remains in
+`build/bin/` until you run `./gradlew clean`.
 
 ## Related Topics {/* #related-topics */}
 

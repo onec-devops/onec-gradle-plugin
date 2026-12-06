@@ -2,9 +2,6 @@
 description: "Properties of the onec block that configures the Gradle plugin for 1C:Enterprise."
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
-
 # The `onec` Block
 
 The `onec` block is the Gradle extension that configures the plugin.
@@ -24,9 +21,11 @@ version, uses the first one it finds:
 1. The paths in the `onec.edt.installations.paths` Gradle property.
 2. The paths in the environment variables listed in `onec.edt.installations.fromEnv`, which
    defaults to `EDT_HOME`.
-3. The standard locations: on Windows, `%LOCALAPPDATA%\1C\1cedtstart\installations` (1C:EDT Start)
-   and `%ProgramFiles%\1C\1CE\components` (the 1C:Enterprise installer); on Linux,
-   `/opt/1C/1CE/components`.
+3. Standard directories. On Windows, the installer uses `%ProgramFiles%\1C\1CE\components` or
+   `%ProgramFiles(x86)%\1C\1CE\components`, and 1C:EDT Start uses
+   `%LOCALAPPDATA%\1C\1cedtstart\installations`. On Linux, the installer uses
+   `/opt/1C/1CE/components`, and 1C:EDT Start uses `~/.local/share/1C/1cedtstart/installations`.
+   You can disable searching standard directories with `onec.edt.installations.auto-detect=false`.
 
 ## `platformVersion` {/* #platformversion */}
 
@@ -42,8 +41,10 @@ same version, uses the first one it finds:
 1. The paths in the `onec.platform.installations.paths` Gradle property.
 2. The paths in the environment variables listed in `onec.platform.installations.fromEnv`, which
    defaults to `ONEC_HOME`.
-3. The standard locations: on Windows, `%ProgramFiles%\1cv8` and `%ProgramFiles(x86)%\1cv8`; on
-   Linux, `/opt/1cv8/<architecture>`.
+3. Standard directories. On Windows, the plugin searches `%ProgramFiles%\1cv8`,
+   `%ProgramFiles(x86)%\1cv8`, and the per-user directories `1cv8`, `1cv8_x86`, and `1cv8_x64`
+   under `%LOCALAPPDATA%\Programs`. On Linux, it searches `/opt/1cv8/<architecture>`. You can
+   disable searching standard directories with `onec.platform.installations.auto-detect=false`.
 
 A platform installation directory is named after its version. A link to it, such as
 `/opt/1cv8/current`, also works. To see which installations the plugin has found, run the

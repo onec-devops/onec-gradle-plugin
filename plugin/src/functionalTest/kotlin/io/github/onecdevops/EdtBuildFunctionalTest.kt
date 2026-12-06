@@ -1,5 +1,6 @@
 package io.github.onecdevops
 
+import org.gradle.testkit.runner.TaskOutcome
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
@@ -22,8 +23,19 @@ class EdtBuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.cf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cfe").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.cf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cfe").exists())
+    }
+
+    @Test
+    fun `reuses configuration cache and does not rebuild an unchanged 1C EDT project`() {
+        copyEdtProject("configuration", "src")
+        runner("assemble", "--configuration-cache").build()
+
+        val result = runner("assemble", "--configuration-cache").build()
+
+        assertContains(result.output, "Reusing configuration cache.")
+        assertEquals(TaskOutcome.UP_TO_DATE, result.task(":onecBuild")?.outcome)
     }
 
     @Test
@@ -32,8 +44,8 @@ class EdtBuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.cfe").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.cfe").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -42,8 +54,8 @@ class EdtBuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.epf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.epf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -52,8 +64,8 @@ class EdtBuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.erf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.erf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -72,7 +84,7 @@ class EdtBuildFunctionalTest : FunctionalTest() {
 
         runner("onecBuild").build()
 
-        val module = exportToXml(projectDir.resolve("build/onec/sample.cf")).resolve("Ext/ManagedApplicationModule.bsl")
+        val module = exportToXml(projectDir.resolve("build/bin/sample.cf")).resolve("Ext/ManagedApplicationModule.bsl")
         assertContains(module.readText(), "Message(\"Hello\");")
     }
 
@@ -95,11 +107,14 @@ class EdtBuildFunctionalTest : FunctionalTest() {
         val result = runner("onecBuild").buildAndFail()
 
         // 1cedtcli exits with 204 on Windows and with 0 on Linux, where the plugin sees that nothing was exported.
-        assertContains(result.output, Regex("1cedtcli export (failed with exit code 204|exported nothing):"))
+        assertContains(result.output, Regex("1cedtcli (failed with exit code 204|export exported nothing):"))
         assertContains(result.output, "Path for project must have only one segment")
     }
 
-    /** Copies [path] of the 1C:EDT projects made from the XML fixtures, e.g. `report`, to [target] in the test project. */
+    /**
+     * Copies [path] of the 1C:EDT projects made from the XML fixtures, e.g. `report`,
+     * to [target] in the test project.
+     */
     private fun copyEdtProject(path: String, target: String) {
         edtProjects(this).resolve(path).copyRecursively(projectDir.resolve(target))
     }
@@ -113,7 +128,7 @@ class EdtBuildFunctionalTest : FunctionalTest() {
     private fun makeEdtProjects(): File {
         val installations = runner("onecInstallations").build().output
         val installedVersion = checkNotNull(
-            selectedPlatform.find(installations)?.groups?.get("version")?.value
+            platformInstallation(installations)?.version
         ) {
             "onecInstallations did not report the selected platform version:\n$installations"
         }
@@ -121,7 +136,7 @@ class EdtBuildFunctionalTest : FunctionalTest() {
         val platformVersion = installedVersion.split('.').take(3).joinToString(".")
 
         val edtHome = checkNotNull(
-            selectedEdt.find(installations)?.groups?.get("home")?.value
+            edtInstallation(installations)?.home
         ) {
             "onecInstallations did not report the selected 1C:EDT installation path:\n$installations"
         }
@@ -135,23 +150,27 @@ class EdtBuildFunctionalTest : FunctionalTest() {
         val script = dir.resolve("import.txt")
         script.writeText(projects.joinToString("\n") { name ->
             val xml = sourceFixture(name).invariantSeparatorsPath
+            val project = dir.resolve(name).invariantSeparatorsPath
             val base = if (name == "extension") " --base-project-name configuration" else ""
-            "import --version $platformVersion$base --configuration-files \"$xml\" " +
-                "--project \"${dir.resolve(name).invariantSeparatorsPath}\""
+            "import --version $platformVersion$base --configuration-files \"$xml\" --project \"$project\""
         })
         val process = ProcessBuilder(
             edtcli.path, "-data", dir.resolve("workspace").path,
             "-vmargs", "-Dfile.encoding=UTF-8", "-file", script.path
         )
-            .redirectErrorStream(true).redirectOutput(dir.resolve("import.log")).start()
+            .redirectErrorStream(true)
+            .redirectOutput(dir.resolve("import.log"))
+            .start()
         if (!process.waitFor(10, TimeUnit.MINUTES)) {
             process.destroyForcibly()
         }
         // 1cedtcli exits with 0 on most errors, so the result is told by the projects.
         check(projects.all { dir.resolve("$it/DT-INF/PROJECT.PMF").isFile }) {
-            "1cedtcli did not make the 1C:EDT projects for platform $platformVersion:\n" +
-                dir.resolve("import.log").readText() +
-                dir.resolve("workspace/.metadata/.log").takeIf { it.isFile }?.readText().orEmpty()
+            buildString {
+                appendLine("1cedtcli did not make the 1C:EDT projects for platform $platformVersion:")
+                append(dir.resolve("import.log").readText())
+                dir.resolve("workspace/.metadata/.log").takeIf { it.isFile }?.let { append(it.readText()) }
+            }
         }
         return dir
     }

@@ -1,6 +1,7 @@
 package io.github.onecdevops
 
 import org.gradle.testkit.runner.GradleRunner
+import org.gradle.util.GradleVersion
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.BeforeTest
@@ -30,19 +31,19 @@ abstract class FunctionalTest {
             onec {
                 platformVersion = '$PLATFORM_VERSION'
             }
-        """.trimIndent()
+            """.trimIndent()
         )
     }
 
-    protected fun runner(vararg arguments: String): GradleRunner {
-        val runner = GradleRunner.create()
-        runner.forwardOutput()
-        runner.withPluginClasspath()
-        runner.withArguments(*arguments)
-        runner.withProjectDir(projectDir)
-        System.getProperty("testGradleVersion")?.let { runner.withGradleVersion(it) }
-        return runner
-    }
+    protected fun runner(vararg arguments: String): GradleRunner =
+        GradleRunner.create()
+            .forwardOutput()
+            .withPluginClasspath()
+            .withArguments(*arguments)
+            .withProjectDir(projectDir)
+            .apply {
+                System.getProperty("testGradleVersion")?.let { withGradleVersion(it) }
+            }
 
     protected fun copySources(resource: String, target: String) {
         sourceFixture(resource).copyRecursively(projectDir.resolve(target))
@@ -55,12 +56,30 @@ abstract class FunctionalTest {
         return File(resource.toURI())
     }
 
-    /** Home of the platform installation that onecInstallations marks. */
+    /** Home of the newest platform installation matching the requested version. */
     protected fun selectedPlatformHome(): String {
         val installations = runner("onecInstallations").build().output
-        return checkNotNull(selectedPlatform.find(installations)?.groups?.get("home")?.value) {
-            "onecInstallations did not report the selected platform installation path:\n$installations"
+        return checkNotNull(platformInstallation(installations)?.home) {
+            "onecInstallations did not report a matching platform installation:\n$installations"
         }
+    }
+
+    protected fun platformInstallation(output: String): ListedInstallation? =
+        matchingInstallation(output, "1C:Enterprise", PLATFORM_VERSION)
+
+    protected fun edtInstallation(output: String): ListedInstallation? =
+        matchingInstallation(output, "1C:EDT", EDT_VERSION)
+
+    private fun matchingInstallation(output: String, product: String, requested: String): ListedInstallation? {
+        val block = Regex(
+            """^ \+ ${Regex.escape(product)} \(([\d.]+)\)\R""" +
+                """ +\| Location: +([^\r\n]+)\R +\| Detected by: +([^\r\n]+)$""",
+            RegexOption.MULTILINE,
+        )
+        return block.findAll(output)
+            .map { ListedInstallation(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
+            .filter { it.version == requested || it.version.startsWith("$requested.") }
+            .maxByOrNull { GradleVersion.version(it.version) }
     }
 
     /** Loads the configuration [file] into a new infobase and exports it to XML, to see what was built. */
@@ -81,21 +100,25 @@ abstract class FunctionalTest {
         return work.resolve("xml")
     }
 
+    protected fun createPlatformFixture(home: File) {
+        val ibcmdPath = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+            "bin/ibcmd.exe"
+        } else {
+            "ibcmd"
+        }
+        home.resolve(ibcmdPath).apply {
+            parentFile.mkdirs()
+            writeText("Invalid ibcmd executable")
+        }
+    }
+
     companion object {
         /** The platform the tests ask for: `-PtestPlatformVersion`, by default any build of 8.3. */
         val PLATFORM_VERSION: String = System.getProperty("testPlatformVersion") ?: "8.3"
 
         /** The 1C:EDT the tests that need it ask for: `-PtestEdtVersion`, by default any build of 2026. */
         val EDT_VERSION: String = System.getProperty("testEdtVersion") ?: "2026"
-
-        // The marked platform and 1C:EDT lines of onecInstallations.
-        val selectedPlatform = selectedInstallation(PLATFORM_VERSION)
-        val selectedEdt = selectedInstallation(EDT_VERSION)
-
-        /** The line of onecInstallations marking the installation of [requested]: its version, home and the setting it comes from. */
-        private fun selectedInstallation(requested: String) = Regex(
-            """^\* (?<version>${Regex.escape(requested)}(?:\.\S+)?) {3,}(?<home>\S.*?) {3,}(?<source>\S.*)$""",
-            RegexOption.MULTILINE
-        )
     }
+
+    protected data class ListedInstallation(val version: String, val home: String, val source: String)
 }

@@ -11,8 +11,17 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.cf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cfe").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.cf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cfe").exists())
+    }
+
+    @Test
+    fun `creates the build infobase in its default directory`() {
+        val infobase = projectDir.resolve("build/infobases/build")
+
+        runner("onecCreateInfobase").build()
+
+        assertTrue(infobase.isDirectory)
     }
 
     @Test
@@ -21,8 +30,8 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.cfe").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.cfe").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -31,8 +40,8 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.epf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.epf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -41,8 +50,8 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.erf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/sample.erf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -52,7 +61,7 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/sample.cf").length() > 0)
+        assertTrue(projectDir.resolve("build/bin/sample.cf").length() > 0)
     }
 
     @Test
@@ -62,8 +71,8 @@ class BuildFunctionalTest : FunctionalTest() {
 
         runner("assemble").build()
 
-        assertTrue(projectDir.resolve("build/onec/accounting.cf").length() > 0)
-        assertFalse(projectDir.resolve("build/onec/sample.cf").exists())
+        assertTrue(projectDir.resolve("build/bin/accounting.cf").length() > 0)
+        assertFalse(projectDir.resolve("build/bin/sample.cf").exists())
     }
 
     @Test
@@ -89,7 +98,7 @@ class BuildFunctionalTest : FunctionalTest() {
         projectDir.resolve("src/Configuration.xml").writeText(
             """
             <MetaDataObject><Configuration><Properties><Name>Broken</Name></Properties></Configuration></MetaDataObject>
-        """.trimIndent()
+            """.trimIndent()
         )
 
         val result = runner("onecBuild").buildAndFail()
@@ -145,11 +154,14 @@ class BuildFunctionalTest : FunctionalTest() {
                 onec {
                     platformVersion = '$PLATFORM_VERSION'
                 }
-            """.trimIndent()
+                """.trimIndent()
             )
         }
 
         // Isolated Projects checks the configuration, so the tasks need not run.
-        runner("assemble", "--dry-run", "-Dorg.gradle.unsafe.isolated-projects=true").build()
+        val result = runner("assemble", "--dry-run", "-Dorg.gradle.unsafe.isolated-projects=true").build()
+
+        assertContains(result.output, ":configuration:assemble SKIPPED")
+        assertContains(result.output, ":extension:assemble SKIPPED")
     }
 }

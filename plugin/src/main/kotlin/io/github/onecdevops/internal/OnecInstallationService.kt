@@ -1,0 +1,100 @@
+package io.github.onecdevops.internal
+
+import io.github.onecdevops.EdtInstallationMetadata
+import io.github.onecdevops.PlatformInstallationMetadata
+import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.api.provider.ProviderFactory
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.Nested
+import javax.inject.Inject
+
+/** Shares discovered local tool installations across projects in a build. */
+internal abstract class OnecInstallationService : BuildService<OnecInstallationService.Parameters> {
+
+    @get:Inject
+    protected abstract val providers: ProviderFactory
+
+    @get:Inject
+    protected abstract val objects: ObjectFactory
+
+    val platformRegistry: InstallationRegistry by lazy {
+        val configuration = parameters.platform.toConfiguration(providers)
+        createRegistry(
+            configuration = configuration,
+            optionalSupplier = PlatformInstallationSupplier(configuration),
+            detector = objects.newInstance(PlatformMetadataDetector::class.java),
+        )
+    }
+
+    val edtRegistry: InstallationRegistry by lazy {
+        val configuration = parameters.edt.toConfiguration(providers)
+        createRegistry(
+            configuration = configuration,
+            optionalSupplier = EdtInstallationSupplier(configuration),
+            detector = objects.newInstance(EdtMetadataDetector::class.java),
+        )
+    }
+
+    private val platformQueryService: InstallationQueryService by lazy {
+        InstallationQueryService(platformRegistry, providers)
+    }
+
+    private val edtQueryService: InstallationQueryService by lazy {
+        InstallationQueryService(edtRegistry, providers)
+    }
+
+    fun platformFor(version: String): Provider<PlatformInstallationMetadata> =
+        platformQueryService.findMatchingInstallation(PlatformInstallationSpec(version))
+            .map { it as PlatformInstallationMetadata }
+
+    fun edtFor(version: String): Provider<EdtInstallationMetadata> =
+        edtQueryService.findMatchingInstallation(EdtInstallationSpec(version))
+            .map { it as EdtInstallationMetadata }
+
+    private fun InstallationParameters.toConfiguration(providers: ProviderFactory): InstallationConfiguration =
+        DefaultInstallationConfiguration(
+            providers = providers,
+            installationsFromEnvironment = installationsFromEnvironment.get(),
+            installationsFromPaths = installationsFromPaths.get(),
+            isAutoDetectEnabled = autoDetectEnabled.get(),
+        )
+
+    private fun createRegistry(
+        configuration: InstallationConfiguration,
+        optionalSupplier: InstallationSupplier,
+        detector: InstallationMetadataDetector,
+    ): InstallationRegistry =
+        DefaultInstallationRegistry(
+            configuration = configuration,
+            suppliers = listOf(
+                LocationListInstallationSupplier(configuration),
+                EnvironmentVariableListInstallationSupplier(configuration),
+            ),
+            optionalSuppliers = listOf(optionalSupplier),
+            metadataDetectors = listOf(detector),
+        )
+
+    companion object {
+        const val NAME = "onecInstallations"
+    }
+
+    interface Parameters : BuildServiceParameters {
+
+        @get:Nested
+        val platform: InstallationParameters
+
+        @get:Nested
+        val edt: InstallationParameters
+    }
+
+    interface InstallationParameters {
+
+        val installationsFromEnvironment: ListProperty<String>
+        val installationsFromPaths: ListProperty<String>
+        val autoDetectEnabled: Property<Boolean>
+    }
+}

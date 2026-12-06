@@ -5,15 +5,16 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.nio.charset.Charset
 import kotlin.test.assertEquals
 
-class ProcessOutputTest {
-
-    private val windows1251 = Charset.forName("windows-1251")
-    private val text = "Ошибка"
+class DecodeProcessOutputTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["UTF-8", "windows-1251"])
     fun `decodes output in UTF-8 or the fallback encoding`(encoding: String) {
-        val decoded = decodeProcessOutput(text.toByteArray(Charset.forName(encoding)), fallback = windows1251)
+        val text = "Ошибка"
+        val bytes = text.toByteArray(Charset.forName(encoding))
+        val fallback = Charset.forName("windows-1251")
+
+        val decoded = decodeProcessOutput(bytes, fallback)
 
         assertEquals(text, decoded)
     }
