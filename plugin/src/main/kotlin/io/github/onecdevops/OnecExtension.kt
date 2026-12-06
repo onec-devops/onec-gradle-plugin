@@ -3,8 +3,10 @@ package io.github.onecdevops
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 
+/** Project settings for 1C:Enterprise development. */
 abstract class OnecExtension {
-    /** Full platform version or its leading part, e.g. `8.3.25`; the newest matching installation is used. */
+
+    /** Full platform version or its leading part, e.g. `8.3.25` */
     abstract val platformVersion: Property<String>
 
     /** Full 1C:EDT version or its leading part, e.g. `2026.2`; needed only to build 1C:EDT projects. */

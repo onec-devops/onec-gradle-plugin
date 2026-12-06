@@ -1,0 +1,26 @@
+package io.github.onecdevops.internal
+
+import java.io.File
+
+/** Supplies candidate installation locations declared through environment variables. */
+internal class EnvironmentVariableListInstallationSupplier(
+    private val configuration: InstallationConfiguration,
+) : InstallationSupplier {
+
+    override val sourceName = "Environment variables"
+
+    override fun get(): Set<InstallationLocation> =
+        configuration.installationsFromEnvironment
+            .mapNotNull { name ->
+                configuration.getEnvironmentVariableValue(name)
+                    ?.trim()
+                    ?.takeIf(String::isNotEmpty)
+                    ?.let { path ->
+                        InstallationLocation.userDefined(
+                            location = File(path),
+                            source = "environment variable '$name'",
+                        )
+                    }
+            }
+            .toSet()
+}

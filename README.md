@@ -59,7 +59,7 @@ and lets projects follow the best engineering practices.
    }
    ```
 
-5. Build the project with `./gradlew build`. The result appears in `build/onec/`.
+5. Build the project with `./gradlew build`. The result appears in `build/bin/`.
 
 Learn more about the plugin in the
 [documentation](https://onec-devops.github.io/onec-gradle-plugin/).

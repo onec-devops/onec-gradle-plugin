@@ -13,6 +13,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation(libs.mockk)
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.junit.jupiter:junit-jupiter-params")
 
@@ -63,6 +64,8 @@ configurations["functionalTestImplementation"].extendsFrom(configurations["testI
 configurations["functionalTestRuntimeOnly"].extendsFrom(configurations["testRuntimeOnly"])
 
 val functionalTest = tasks.register<Test>("functionalTest") {
+    description = "Runs the functional tests."
+    group = "verification"
     testClassesDirs = functionalTestSourceSet.output.classesDirs
     classpath = functionalTestSourceSet.runtimeClasspath
     useJUnitPlatform()

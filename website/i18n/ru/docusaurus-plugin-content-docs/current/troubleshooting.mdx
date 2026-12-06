@@ -9,13 +9,10 @@ import TabItem from '@theme/TabItem';
 
 При работе с плагином вы можете столкнуться со следующими проблемами.
 
-## Ошибка: `1C:Enterprise platform … with ibcmd not found` {/* #platform-not-found */}
+## Ошибка: `No installation matching 1C:Enterprise platform version … found` {/* #platform-not-found */}
 
 ```text
-1C:Enterprise platform 8.3.25 with ibcmd not found, looked in:
-  C:\Program Files\1cv8  (standard location)
-  C:\Program Files (x86)\1cv8  (standard location)
-List the installations in the Gradle property onec.platform.installations.paths, or name the environment variables that point to them in onec.platform.installations.fromEnv (ONEC_HOME by default).
+No installation matching 1C:Enterprise platform version 8.3.25 found
 ```
 
 Плагин не нашёл установку платформы с версией из `platformVersion`.
@@ -27,7 +24,15 @@ List the installations in the Gradle property onec.platform.installations.paths,
    укажите путь в свойстве Gradle `onec.platform.installations.paths`, см.
    [Свойства Gradle](./reference/gradle-properties.mdx).
 
-## Ошибка: `1C:EDT … with 1cedtcli not found` {/* #edt-not-found */}
+Запустите `./gradlew onecInstallations --info`, чтобы увидеть сообщения об отклонённых путях
+автопоиска. Для некорректных путей, заданных явно через свойства Gradle или переменные окружения,
+плагин выводит предупреждения уровня `WARN`.
+
+## Ошибка: `No installation matching 1C:EDT version … found` {/* #edt-not-found */}
+
+```text
+No installation matching 1C:EDT version 2026.2 found
+```
 
 Плагин не нашёл установку 1С:EDT с версией из `edtVersion`.
 
@@ -37,6 +42,10 @@ List the installations in the Gradle property onec.platform.installations.paths,
 2. Если нужной версии нет, установите её. Если 1С:EDT установлена не в стандартный каталог,
    укажите путь в свойстве Gradle `onec.edt.installations.paths`, см.
    [Свойства Gradle](./reference/gradle-properties.mdx).
+
+Запустите `./gradlew onecInstallations --info`, чтобы увидеть сообщения об отклонённых путях
+автопоиска. Для некорректных путей, заданных явно через свойства Gradle или переменные окружения,
+плагин выводит предупреждения уровня `WARN`.
 
 ## Ошибка: `'onec.platformVersion' is not set` {/* #version-not-set */}
 

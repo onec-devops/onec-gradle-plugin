@@ -32,6 +32,18 @@ outside the standard locations.
 To fix this, rename the properties wherever they are set, for example in
 `~/.gradle/gradle.properties`.
 
+### Build Output Paths Changed {/* #build-output-paths */}
+
+Built artifacts and the build infobase template are no longer created in `build/onec`. Scripts and
+CI jobs that refer to the old paths won't find the built files.
+
+| Output | Previous path | New path |
+|---|---|---|
+| 1C artifact | `build/onec/` | `build/bin/` |
+| Build infobase template | `build/onec/infobase/` | `build/infobases/build/` |
+
+Update these paths in CI, scripts, and artifact publishing.
+
 ### Minimum Gradle Version Is 9.1 {/* #minimum-gradle-9-1 */}
 
 The plugin requires Gradle 9.1.0 or later. On Gradle 9.0.x, the build fails with

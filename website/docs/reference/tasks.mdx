@@ -11,7 +11,7 @@ The plugin adds the following tasks to the project.
 **Type:** `io.github.onecdevops.OnecBuildTask`\
 **Depends on:** `onecCreateInfobase`
 
-Builds the project file in the `build/onec` directory.
+Builds the project file in the `build/bin` directory.
 
 - Inputs: the files in `srcDir` and the full version of the platform in use, plus the 1C:EDT
   version for a 1C:EDT project. If you install another platform build that matches
@@ -25,7 +25,8 @@ Builds the project file in the `build/onec` directory.
 
 **Type:** `io.github.onecdevops.OnecCreateInfobaseTask`
 
-Creates the empty `build/onec/infobase` infobase that `onecBuild` builds in.
+Creates the empty file-based template infobase `build/infobases/build` that `onecBuild` copies to
+build in.
 
 Runs once and then stays `UP-TO-DATE` until you run `clean` or switch to another platform build. The
 task has no group, so `./gradlew tasks` shows it only with `--all`.
@@ -34,18 +35,18 @@ task has no group, so `./gradlew tasks` shows it only with `--all`.
 
 **Type:** `io.github.onecdevops.OnecInstallationsTask`
 
-Lists the platform and 1C:EDT installations the plugin has found and marks the ones the build will
-use. Runs every time, because the installations on a machine can change:
+Lists the detected platform and 1C:EDT installations with their versions, paths, and discovery
+sources. The task doesn't require `platformVersion` or `edtVersion` and runs every time, because
+the installations on a machine can change:
 
 ```text
-1C:Enterprise platform, requested: 8.3.25
+ + 1C:Enterprise (8.3.27.2490)
+     | Location:           C:\Program Files\1cv8\8.3.27.2490
+     | Detected by:        Common 1C:Enterprise locations
 
-* 8.3.25.1633   C:\Program Files\1cv8\8.3.25.1633   standard location
-  8.3.27.2342   C:\Program Files\1cv8\8.3.27.2342   standard location
-
-1C:EDT, requested: 2026.2
-
-* 2026.2.2   C:\Users\me\AppData\Local\1C\1cedtstart\installations\1C_EDT 2026.2\1cedt   standard location
+ + 1C:EDT (2026.2.2)
+     | Location:           C:\Users\me\AppData\Local\1C\1cedtstart\installations\1C_EDT 2026.2\1cedt
+     | Detected by:        Common 1C:EDT locations
 ```
 
 ## Lifecycle Tasks {/* #lifecycle-tasks */}

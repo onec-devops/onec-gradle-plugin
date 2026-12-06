@@ -16,7 +16,7 @@ issue first to agree on the approach.
 ## How a build works
 
 `ibcmd` works only with an existing infobase, so `onecCreateInfobase` creates an empty one in
-`build/onec/infobase` once. `onecBuild` copies it into its temporary directory and gives `ibcmd`
+`build/infobases/build` once. `onecBuild` copies it into its temporary directory and gives `ibcmd`
 a data directory there, so the infobase stays empty.
 
 What the sources are is read from the files when the task runs, not when the build is

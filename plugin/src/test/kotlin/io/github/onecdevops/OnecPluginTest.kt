@@ -9,31 +9,28 @@ import org.junit.jupiter.params.provider.ValueSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 
 class OnecPluginTest {
 
-    @ParameterizedTest
-    @ValueSource(strings = ["onecBuild", "onecCreateInfobase", "onecInstallations"])
-    fun `registers its tasks when applied`(task: String) {
-        val project = ProjectBuilder.builder().build()
+    @Test
+    fun `shares installation discovery across subprojects`() {
+        val root = ProjectBuilder.builder().build()
+        val first = ProjectBuilder.builder().withName("first").withParent(root).build()
+        val second = ProjectBuilder.builder().withName("second").withParent(root).build()
 
-        project.plugins.apply("io.github.onec-devops.onec")
+        first.plugins.apply("io.github.onec-devops.onec")
+        second.plugins.apply("io.github.onec-devops.onec")
 
-        assertNotNull(project.tasks.findByName(task))
+        val firstTask = first.tasks.named("onecInstallations", OnecInstallationsTask::class.java).get()
+        val secondTask = second.tasks.named("onecInstallations", OnecInstallationsTask::class.java).get()
+        assertSame(firstTask.installationService.get(), secondTask.installationService.get())
     }
 
     @ParameterizedTest
-    @ValueSource(strings = [OnecPlugin.MINIMUM_GRADLE_VERSION, "9.8.0"])
+    @ValueSource(strings = [OnecPlugin.MINIMUM_GRADLE_VERSION, "${OnecPlugin.MINIMUM_GRADLE_VERSION}-rc-1", "9.8.0"])
     fun `accepts Gradle of the minimum version or newer`(version: String) {
         val current = GradleVersion.version(version)
-
-        assertDoesNotThrow { requireSupportedGradle(current) }
-    }
-
-    @Test
-    fun `accepts a release candidate of the minimum version`() {
-        val current = GradleVersion.version("${OnecPlugin.MINIMUM_GRADLE_VERSION}-rc-1")
 
         assertDoesNotThrow { requireSupportedGradle(current) }
     }
@@ -45,9 +42,27 @@ class OnecPluginTest {
         val failure = assertFailsWith<GradleException> { requireSupportedGradle(current) }
 
         assertEquals(
-            "The onec plugin requires Gradle ${OnecPlugin.MINIMUM_GRADLE_VERSION} or newer, this was 8.14.3.\n" +
-                "Upgrade the Gradle Wrapper: gradlew wrapper --gradle-version ${OnecPlugin.MINIMUM_GRADLE_VERSION}",
+            """
+            The onec plugin requires Gradle ${OnecPlugin.MINIMUM_GRADLE_VERSION} or newer, this was 8.14.3.
+            Upgrade the Gradle Wrapper: gradlew wrapper --gradle-version ${OnecPlugin.MINIMUM_GRADLE_VERSION}
+            """.trimIndent(),
             failure.message
         )
+    }
+
+    @Test
+    fun `does not overwrite custom properties on OnecBuildTask`() {
+        val project = ProjectBuilder.builder().build()
+        val customOut = project.layout.buildDirectory.dir("custom-bin")
+        val customInfobase = project.layout.buildDirectory.dir("custom-ib")
+        val customTask = project.tasks.register("customBuild", OnecBuildTask::class.java) { task ->
+            task.outputDirectory.set(customOut)
+            task.infobaseDir.set(customInfobase)
+        }
+
+        project.plugins.apply("io.github.onec-devops.onec")
+
+        assertEquals(customOut.get().asFile, customTask.get().outputDirectory.get().asFile)
+        assertEquals(customInfobase.get().asFile, customTask.get().infobaseDir.get().asFile)
     }
 }

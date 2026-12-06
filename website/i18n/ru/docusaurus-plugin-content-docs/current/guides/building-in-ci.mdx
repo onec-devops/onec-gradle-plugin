@@ -69,10 +69,10 @@ jobs:
         with:
           name: onec
           path: |
-            **/build/onec/*.cf
-            **/build/onec/*.cfe
-            **/build/onec/*.epf
-            **/build/onec/*.erf
+            **/build/bin/*.cf
+            **/build/bin/*.cfe
+            **/build/bin/*.epf
+            **/build/bin/*.erf
 ```
 
 Как проверять Gradle Wrapper, показывать отчёт о сборке в сводке запуска и собирать сразу на
@@ -94,10 +94,10 @@ build:
     - ./gradlew build
   artifacts:
     paths:
-      - "**/build/onec/*.cf"
-      - "**/build/onec/*.cfe"
-      - "**/build/onec/*.epf"
-      - "**/build/onec/*.erf"
+      - "**/build/bin/*.cf"
+      - "**/build/bin/*.cfe"
+      - "**/build/bin/*.epf"
+      - "**/build/bin/*.erf"
   cache:
     key: $CI_COMMIT_REF_SLUG
     paths:

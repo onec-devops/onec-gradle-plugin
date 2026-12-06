@@ -6,11 +6,25 @@ description: "The Gradle properties that configure the Gradle plugin for 1C:Ente
 
 The plugin supports the following Gradle properties.
 
+## `onec.edt.installations.auto-detect` {/* #onec-edt-installations-auto-detect */}
+
+**Default:** `true`
+
+Enables searching for 1C:EDT in [standard directories](./extension.mdx#edtversion). When set to
+`false`, the plugin looks for installations only through `onec.edt.installations.paths` and
+`onec.edt.installations.fromEnv`.
+
+```properties
+onec.edt.installations.auto-detect=false
+```
+
 ## `onec.edt.installations.fromEnv` {/* #onec-edt-installations-fromenv */}
 
 **Default:** `EDT_HOME`
 
-Environment variables that each contain one path to a 1C:EDT installation.
+Comma-separated environment variable names that point to 1C:EDT installations. Each variable holds a
+path to an installation directory or a parent directory containing several installations. Setting
+this property replaces the default value: include `EDT_HOME` in the list to keep searching it.
 
 ```properties
 onec.edt.installations.fromEnv=EDT_HOME,EDT_2026
@@ -20,17 +34,32 @@ onec.edt.installations.fromEnv=EDT_HOME,EDT_2026
 
 **Default:** none
 
-1C:EDT installation directories, or directories that contain several installed versions.
+Comma-separated paths to 1C:EDT installation directories or parent directories containing several
+installations.
 
 ```properties
 onec.edt.installations.paths=D:/1C/EDT
+```
+
+## `onec.platform.installations.auto-detect` {/* #onec-platform-installations-auto-detect */}
+
+**Default:** `true`
+
+Enables searching for the platform in [standard directories](./extension.mdx#platformversion). When
+set to `false`, the plugin looks for installations only through `onec.platform.installations.paths`
+and `onec.platform.installations.fromEnv`.
+
+```properties
+onec.platform.installations.auto-detect=false
 ```
 
 ## `onec.platform.installations.fromEnv` {/* #onec-platform-installations-fromenv */}
 
 **Default:** `ONEC_HOME`
 
-Environment variables that each contain one path to a platform installation.
+Comma-separated environment variable names that point to platform installations. Each variable holds
+a path to an installation directory or a parent directory containing several installations. Setting
+this property replaces the default value: include `ONEC_HOME` in the list to keep searching it.
 
 ```properties
 onec.platform.installations.fromEnv=ONEC_HOME,V8_HOME
@@ -40,7 +69,8 @@ onec.platform.installations.fromEnv=ONEC_HOME,V8_HOME
 
 **Default:** none
 
-Platform installation directories, or directories that contain several installed versions.
+Comma-separated paths to platform installation directories or parent directories containing several
+installations.
 
 ```properties
 onec.platform.installations.paths=D:/1cv8,E:/1C/8.3.25.1633
