@@ -18,6 +18,19 @@ description: "Как перейти на новую версию Gradle-плаг
 
 ## Обновление до 0.3.0 {/* #upgrade-to-0-3-0 */}
 
+### Классы публичного API перенесены в подпакеты {/* #public-api-packages */}
+
+Публичные типы плагина перенесены из корневого пакета `io.github.onecdevops` в тематические
+подпакеты (`OnecPlugin` остался в `io.github.onecdevops`). Скрипты сборки, которые импортируют
+типы задач, интерфейсы задач или расширение по старым именам пакетов, не скомпилируются.
+
+| Пакет | Типы |
+|---|---|
+| `io.github.onecdevops.dsl` | `OnecExtension` |
+| `io.github.onecdevops.tasks` | `OnecBuildTask`, `OnecCreateInfobaseTask`, `OnecInstallationsTask`, `UsesEdt` |
+
+Чтобы сборка снова работала, обновите импорты в скриптах сборки.
+
 ### Свойства каталогов переименованы {/* #directory-properties-renamed */}
 
 Свойства каталогов в блоке `onec` и задачах переименованы. Сборка, где заданы старые имена,

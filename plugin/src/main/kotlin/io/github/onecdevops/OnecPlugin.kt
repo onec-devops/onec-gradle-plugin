@@ -1,6 +1,8 @@
 package io.github.onecdevops
 
-import io.github.onecdevops.internal.OnecInstallationService
+import io.github.onecdevops.dsl.OnecExtension
+import io.github.onecdevops.installations.internal.OnecInstallationService
+import io.github.onecdevops.tasks.*
 import org.gradle.api.GradleException
 import org.gradle.api.InvalidUserDataException
 import org.gradle.api.Plugin

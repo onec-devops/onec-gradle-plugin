@@ -1,5 +1,7 @@
 package io.github.onecdevops
 
+import io.github.onecdevops.tasks.OnecBuildTask
+import io.github.onecdevops.tasks.OnecInstallationsTask
 import org.gradle.api.GradleException
 import org.gradle.testfixtures.ProjectBuilder
 import org.gradle.util.GradleVersion

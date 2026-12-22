@@ -78,7 +78,7 @@ class EdtLookupFunctionalTest : FunctionalTest() {
     fun `asks a UsesEdt task for the 1C EDT version when it is not set`() {
         buildFile.writeText(
             """
-            import io.github.onecdevops.UsesEdt
+            import io.github.onecdevops.tasks.UsesEdt
 
             plugins {
                 id('io.github.onec-devops.onec')
@@ -109,7 +109,7 @@ class EdtLookupFunctionalTest : FunctionalTest() {
         installEdt(edtDir.resolve("2026.2.1"), "2026.2.1")
         buildFile.writeText(
             """
-            import io.github.onecdevops.UsesEdt
+            import io.github.onecdevops.tasks.UsesEdt
 
             plugins {
                 id('io.github.onec-devops.onec')
