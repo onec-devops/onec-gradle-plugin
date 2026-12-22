@@ -2,6 +2,7 @@ package io.github.onecdevops.installations.internal
 
 import io.github.onecdevops.installations.EdtInstallationMetadata
 import io.github.onecdevops.installations.PlatformInstallationMetadata
+import org.gradle.api.Project
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -89,6 +90,55 @@ internal abstract class OnecInstallationService : BuildService<OnecInstallationS
 
     companion object {
         const val NAME = "onecInstallations"
+
+        /**
+         * Registers the build-scoped [OnecInstallationService] if it is not already registered.
+         */
+        fun registerIfAbsent(project: Project): Provider<OnecInstallationService> =
+            project.gradle.sharedServices.registerIfAbsent(
+                NAME,
+                OnecInstallationService::class.java,
+            ) { spec ->
+                spec.parameters.platform.configure(
+                    project = project,
+                    product = "platform",
+                    defaultEnvironmentVariable = "ONEC_HOME",
+                )
+                spec.parameters.edt.configure(
+                    project = project,
+                    product = "edt",
+                    defaultEnvironmentVariable = "EDT_HOME",
+                )
+            }
+
+        private fun InstallationParameters.configure(
+            project: Project,
+            product: String,
+            defaultEnvironmentVariable: String,
+        ) {
+            val prefix = "onec.$product.installations"
+
+            installationsFromEnvironment.set(
+                project.providers.gradleProperty("$prefix.fromEnv")
+                    .map(::parseList)
+                    .orElse(listOf(defaultEnvironmentVariable))
+            )
+            installationsFromPaths.set(
+                project.providers.gradleProperty("$prefix.paths")
+                    .map(::parseList)
+                    .orElse(emptyList())
+            )
+            autoDetectEnabled.set(
+                project.providers.gradleProperty("$prefix.auto-detect")
+                    .map(String::toBoolean)
+                    .orElse(true)
+            )
+        }
+
+        private fun parseList(value: String): List<String> =
+            value.split(',')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
     }
 
     interface Parameters : BuildServiceParameters {

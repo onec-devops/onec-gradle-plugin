@@ -1,5 +1,6 @@
 package io.github.onecdevops.dsl
 
+import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 
@@ -45,3 +46,9 @@ public interface OnecExtension {
      */
     public val sourceDirectory: DirectoryProperty
 }
+
+/**
+ * Returns the [OnecExtension] registered on this project.
+ */
+public val Project.onecExtension: OnecExtension
+    get() = extensions.getByType(OnecExtension::class.java)
