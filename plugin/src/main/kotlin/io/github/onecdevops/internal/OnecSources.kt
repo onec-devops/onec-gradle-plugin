@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Describes the source layout, metadata object kind, and name detected in a 1C source directory. */
+/**
+ * A detected 1C:Enterprise source directory and its metadata.
+ */
 internal sealed interface OnecSources {
     val location: File
     val objectKind: ObjectKind
@@ -22,6 +24,11 @@ internal data class XmlSources(
     override val name: String,
 ) : OnecSources
 
+/**
+ * A 1C:EDT project source directory.
+ *
+ * @property projectName the Eclipse project name declared in `.project`
+ */
 internal data class EdtSources(
     override val location: File,
     override val objectKind: OnecSources.ObjectKind,

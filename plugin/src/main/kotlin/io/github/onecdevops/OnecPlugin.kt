@@ -9,8 +9,13 @@ import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.api.provider.Provider
 import org.gradle.util.GradleVersion
 
-/** Adds support for building 1C:Enterprise projects with Gradle. */
-class OnecPlugin : Plugin<Project> {
+/**
+ * The Gradle plugin for 1C:Enterprise projects.
+ *
+ * Applies Gradle's `base` plugin, registers the `onec` extension ([OnecExtension]), and configures
+ * the 1C:Enterprise build tasks.
+ */
+public class OnecPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         requireSupportedGradle(GradleVersion.current())
         project.pluginManager.apply("base")
@@ -75,8 +80,14 @@ class OnecPlugin : Plugin<Project> {
         project.tasks.named("assemble") { it.dependsOn(build) }
     }
 
-    companion object {
-        const val MINIMUM_GRADLE_VERSION = "9.1.0"
+    /**
+     * The constants for [OnecPlugin].
+     */
+    public companion object {
+        /**
+         * The minimum Gradle version required by this plugin.
+         */
+        public const val MINIMUM_GRADLE_VERSION: String = "9.1.0"
     }
 }
 

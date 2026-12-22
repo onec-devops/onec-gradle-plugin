@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Supplies candidate installation locations from explicitly configured paths. */
+/**
+ * An [InstallationSupplier] that reads candidate locations from explicitly configured paths.
+ */
 internal class LocationListInstallationSupplier(
     private val configuration: InstallationConfiguration,
 ) : InstallationSupplier {

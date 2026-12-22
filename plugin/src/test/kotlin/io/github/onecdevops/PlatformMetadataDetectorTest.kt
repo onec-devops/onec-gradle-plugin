@@ -2,6 +2,7 @@ package io.github.onecdevops
 
 import io.github.onecdevops.internal.InstallationLocation
 import io.github.onecdevops.internal.PlatformMetadataDetector
+import io.github.onecdevops.internal.ibcmdRelativePath
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.io.TempDir
 import java.io.File

@@ -3,7 +3,9 @@ package io.github.onecdevops.internal
 import java.io.File
 import javax.xml.stream.XMLStreamReader
 
-/** Inspects a 1C XML dump directory and extracts its metadata description. */
+/**
+ * An [OnecSourcesInspector] for 1C:Enterprise XML dumps.
+ */
 internal object XmlSourcesInspector : OnecSourcesInspector {
 
     override fun inspect(location: File): XmlSources? {

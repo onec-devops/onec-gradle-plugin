@@ -12,7 +12,10 @@ import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.Nested
 import javax.inject.Inject
 
-/** Shares discovered local tool installations across projects in a build. */
+/**
+ * A shared [BuildService] that discovers and caches local 1C:Enterprise platform and 1C:EDT installations
+ * across a build.
+ */
 internal abstract class OnecInstallationService : BuildService<OnecInstallationService.Parameters> {
 
     @get:Inject
@@ -47,10 +50,16 @@ internal abstract class OnecInstallationService : BuildService<OnecInstallationS
         InstallationQueryService(edtRegistry, providers)
     }
 
+    /**
+     * Returns a lazy [Provider] resolving the newest 1C:Enterprise platform installation matching [version].
+     */
     fun platformFor(version: String): Provider<PlatformInstallationMetadata> =
         platformQueryService.findMatchingInstallation(PlatformInstallationSpec(version))
             .map { it as PlatformInstallationMetadata }
 
+    /**
+     * Returns a lazy [Provider] resolving the newest 1C:EDT installation matching [version].
+     */
     fun edtFor(version: String): Provider<EdtInstallationMetadata> =
         edtQueryService.findMatchingInstallation(EdtInstallationSpec(version))
             .map { it as EdtInstallationMetadata }

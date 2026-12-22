@@ -5,6 +5,10 @@ import javax.xml.stream.XMLInputFactory
 import javax.xml.stream.XMLStreamConstants
 import javax.xml.stream.XMLStreamReader
 
+/**
+ * Parses this XML file with DTD and external entities disabled, positions an [XMLStreamReader] at its
+ * root element, and invokes [block].
+ */
 internal inline fun <T> File.readRootElement(block: XMLStreamReader.() -> T): T? {
     inputStream().buffered().use { stream ->
         val factory = XMLInputFactory.newInstance().apply {
@@ -25,6 +29,9 @@ internal inline fun <T> File.readRootElement(block: XMLStreamReader.() -> T): T?
     }
 }
 
+/**
+ * Iterates over direct child elements of the current element, passing each child's local name to [action].
+ */
 internal inline fun XMLStreamReader.forEachChild(action: (String) -> Unit) {
     while (hasNext()) {
         when (next()) {
@@ -38,6 +45,10 @@ internal inline fun XMLStreamReader.forEachChild(action: (String) -> Unit) {
     }
 }
 
+/**
+ * Advances to the first direct child element with local name [name] and returns `true`,
+ * or `false` if none is found.
+ */
 internal fun XMLStreamReader.stepIntoChild(name: String): Boolean {
     while (hasNext()) {
         when (next()) {
@@ -52,6 +63,10 @@ internal fun XMLStreamReader.stepIntoChild(name: String): Boolean {
     return false
 }
 
+/**
+ * Advances to the first direct child element and returns its local name, or `null` if the current element
+ * has no children.
+ */
 internal fun XMLStreamReader.firstChildTag(): String? {
     while (hasNext()) {
         when (next()) {
@@ -62,6 +77,9 @@ internal fun XMLStreamReader.firstChildTag(): String? {
     return null
 }
 
+/**
+ * Skips the remainder of the current element, including nested children, stopping at its matching end tag.
+ */
 internal fun XMLStreamReader.skipElement() {
     var depth = 1
     while (depth > 0 && hasNext()) {

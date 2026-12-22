@@ -8,15 +8,17 @@ import org.gradle.api.services.ServiceReference
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.UntrackedTask
 
-/** Displays the detected 1C:Enterprise and 1C:EDT installations. */
+/**
+ * Represents a task that reports the detected local 1C:Enterprise platform and 1C:EDT installations.
+ */
 @UntrackedTask(because = "Reports what is installed on the machine")
-abstract class OnecInstallationsTask : DefaultTask() {
+public abstract class OnecInstallationsTask : DefaultTask() {
 
     @get:ServiceReference(OnecInstallationService.NAME)
     internal abstract val installationService: Property<OnecInstallationService>
 
     @TaskAction
-    fun list() {
+    public fun list() {
         val service = installationService.get()
         val platform = report("1C:Enterprise", service.platformRegistry)
         val edt = report("1C:EDT", service.edtRegistry)

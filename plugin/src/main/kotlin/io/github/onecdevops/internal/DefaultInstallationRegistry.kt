@@ -5,7 +5,12 @@ import org.gradle.api.logging.Logging
 import java.io.File
 import java.io.IOException
 
-/** Provides a catalog of local tool installations. */
+/**
+ * The default implementation of [InstallationRegistry].
+ *
+ * Collects candidate locations from configured suppliers, canonicalizes paths, probes them with
+ * [metadataDetectors], and caches the result lazily.
+ */
 internal class DefaultInstallationRegistry(
     configuration: InstallationConfiguration,
     suppliers: List<InstallationSupplier>,

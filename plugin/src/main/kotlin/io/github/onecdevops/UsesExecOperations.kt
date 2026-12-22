@@ -9,13 +9,23 @@ import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import javax.inject.Inject
 
-/** Provides access to external process execution. */
-interface UsesExecOperations : Task {
+/**
+ * Represents a task that executes external processes using [ExecOperations].
+ */
+public interface UsesExecOperations : Task {
 
+    /**
+     * Gradle's [ExecOperations] service for executing external processes.
+     */
     @get:Inject
-    val execOperations: ExecOperations
+    public val execOperations: ExecOperations
 
-    fun exec(executable: File, command: String, args: List<String>): String {
+    /**
+     * Executes [executable] with the given [args] and returns the combined standard output and error output.
+     *
+     * Uses [command] in the error message if the process exits with a non-zero exit code.
+     */
+    public fun exec(executable: File, command: String, args: List<String>): String {
         val stdout = ByteArrayOutputStream()
         val stderr = ByteArrayOutputStream()
 

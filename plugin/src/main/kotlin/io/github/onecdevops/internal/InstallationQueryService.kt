@@ -8,7 +8,9 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import java.util.concurrent.ConcurrentHashMap
 
-/** Selects a local installation that matches the requested product and version. */
+/**
+ * Resolves a local tool installation matching an [InstallationSpec] from an [InstallationRegistry].
+ */
 internal class InstallationQueryService(
     private val registry: InstallationRegistry,
     private val providers: ProviderFactory,
@@ -17,6 +19,9 @@ internal class InstallationQueryService(
     private val matchingInstallations =
         ConcurrentHashMap<InstallationSpec, InstallationMetadata>()
 
+    /**
+     * Returns a lazy [Provider] resolving the newest installation matching [spec].
+     */
     fun findMatchingInstallation(
         spec: InstallationSpec,
     ): Provider<InstallationMetadata> =

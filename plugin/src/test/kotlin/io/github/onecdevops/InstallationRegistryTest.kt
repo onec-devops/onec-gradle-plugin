@@ -175,7 +175,7 @@ class InstallationRegistryTest {
             override fun getMetadata(location: InstallationLocation): PlatformInstallationMetadata? {
                 if (!location.location.resolve("installation.marker").isFile) return null
                 val home = project.objects.directoryProperty().fileValue(location.location).get()
-                return PlatformInstallationMetadata("8.3.25.1633", home)
+                return DefaultPlatformInstallationMetadata("8.3.25.1633", home)
             }
         }
         val autoSupplier = object : InstallationSupplier {

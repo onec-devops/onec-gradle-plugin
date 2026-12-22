@@ -3,18 +3,45 @@ package io.github.onecdevops
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 
-/** Project settings for 1C:Enterprise development. */
-abstract class OnecExtension {
-
-    /** Full platform version or its leading part, e.g. `8.3.25` */
-    abstract val platformVersion: Property<String>
-
-    /** Full 1C:EDT version or its leading part, e.g. `2026.2`; needed only to build 1C:EDT projects. */
-    abstract val edtVersion: Property<String>
+/**
+ * A plugin DSL extension for configuring 1C:Enterprise options for the project.
+ *
+ * This extension is available when the `io.github.onec-devops.onec` plugin is applied in the project.
+ *
+ * Use the extension in your build script in the `onec` block:
+ * ```kotlin
+ * onec {
+ *     // Your extension configuration
+ * }
+ * ```
+ */
+@OnecDsl
+public interface OnecExtension {
 
     /**
-     * What the project builds: an XML dump or a 1C:EDT project of a configuration, an extension, an external
-     * data processor or report; the format is detected from the files. `src` by default.
+     * Configures the 1C:Enterprise platform version for the project.
+     *
+     * Accepts a full version, for example `8.3.25.1633`, or a prefix, for example `8.3.25`,
+     * selecting the newest matching installation.
+     *
+     * Default: `null`
      */
-    abstract val srcDir: DirectoryProperty
+    public val platformVersion: Property<String>
+
+    /**
+     * Configures the 1C:EDT version for building 1C:EDT projects.
+     *
+     * Accepts a full version, for example `2026.2.2`, or a prefix, for example `2026.2`,
+     * selecting the newest matching installation.
+     *
+     * Default: `null`
+     */
+    public val edtVersion: Property<String>
+
+    /**
+     * Configures the directory containing the 1C:Enterprise sources to build.
+     *
+     * Default: `src`
+     */
+    public val srcDir: DirectoryProperty
 }

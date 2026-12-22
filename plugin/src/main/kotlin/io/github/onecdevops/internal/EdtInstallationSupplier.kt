@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Supplies candidate 1C:EDT locations from standard directories. */
+/**
+ * An [InstallationSupplier] that scans standard 1C:EDT directories.
+ */
 internal class EdtInstallationSupplier(
     private val configuration: InstallationConfiguration,
     private val os: OperatingSystem = OperatingSystem.current(),

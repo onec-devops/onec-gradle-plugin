@@ -9,18 +9,23 @@ import org.gradle.work.DisableCachingByDefault
 import java.io.File
 import javax.inject.Inject
 
-/** Creates an empty file-based 1C:Enterprise infobase. */
+/**
+ * Represents a task that creates an empty file-based 1C:Enterprise infobase.
+ */
 @DisableCachingByDefault(because = "Not worth caching")
-abstract class OnecCreateInfobaseTask : DefaultTask(), UsesIbcmd {
+public abstract class OnecCreateInfobaseTask : DefaultTask(), UsesIbcmd {
 
     @get:Inject
     protected abstract val fileSystemOperations: FileSystemOperations
 
+    /**
+     * The destination directory for the created infobase.
+     */
     @get:OutputDirectory
-    abstract val infobaseDir: DirectoryProperty
+    public abstract val infobaseDir: DirectoryProperty
 
     @TaskAction
-    fun create() {
+    public fun create() {
         val serverDataDir = File(temporaryDir, "standalone-server")
 
         fileSystemOperations.delete {
