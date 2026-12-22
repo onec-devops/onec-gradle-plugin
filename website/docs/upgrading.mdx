@@ -18,6 +18,19 @@ For the full list of changes in each version, including new features and fixes, 
 
 ## Upgrading to 0.3.0 {/* #upgrade-to-0-3-0 */}
 
+### Public API Classes Moved to Subpackages {/* #public-api-packages */}
+
+Public plugin types have been moved from the root `io.github.onecdevops` package into dedicated
+subpackages (`OnecPlugin` stays in `io.github.onecdevops`). Build scripts that import task types,
+task interfaces, or extension types by their old package names fail to compile.
+
+| Package | Types |
+|---|---|
+| `io.github.onecdevops.dsl` | `OnecExtension` |
+| `io.github.onecdevops.tasks` | `OnecBuildTask`, `OnecCreateInfobaseTask`, `OnecInstallationsTask`, `UsesEdt` |
+
+To fix this, update the imports in your build scripts.
+
 ### Directory Properties Renamed {/* #directory-properties-renamed */}
 
 The directory properties of the `onec` block and tasks have been renamed. Builds that set the old

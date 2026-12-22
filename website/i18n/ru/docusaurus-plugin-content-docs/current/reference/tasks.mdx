@@ -8,7 +8,7 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 
 ## `onecBuild` {/* #onecbuild */}
 
-**Тип:** `io.github.onecdevops.OnecBuildTask`\
+**Тип:** `io.github.onecdevops.tasks.OnecBuildTask`\
 **Зависит от:** `onecCreateInfobase`
 
 Собирает файл проекта в каталог `build/bin`.
@@ -23,7 +23,7 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 
 ## `onecCreateInfobase` {/* #oneccreateinfobase */}
 
-**Тип:** `io.github.onecdevops.OnecCreateInfobaseTask`
+**Тип:** `io.github.onecdevops.tasks.OnecCreateInfobaseTask`
 
 Создаёт пустую файловую информационную базу-шаблон `build/infobases/build`, копию которой
 использует `onecBuild`.
@@ -33,7 +33,7 @@ description: "Задачи Gradle-плагина для 1С и их поведе
 
 ## `onecInstallations` {/* #onecinstallations */}
 
-**Тип:** `io.github.onecdevops.OnecInstallationsTask`
+**Тип:** `io.github.onecdevops.tasks.OnecInstallationsTask`
 
 Показывает найденные установки платформы и 1С:EDT, их версии, пути и источники. Задача не требует
 указания `platformVersion` и `edtVersion` и выполняется при каждом запуске, потому что установки
