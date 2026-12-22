@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Supplies candidate installation locations declared through environment variables. */
+/**
+ * An [InstallationSupplier] that reads candidate locations from configured environment variables.
+ */
 internal class EnvironmentVariableListInstallationSupplier(
     private val configuration: InstallationConfiguration,
 ) : InstallationSupplier {

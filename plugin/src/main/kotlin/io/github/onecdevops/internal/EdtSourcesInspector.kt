@@ -4,9 +4,14 @@ import org.gradle.api.InvalidUserDataException
 import java.io.File
 import javax.xml.stream.XMLStreamReader
 
-/** Inspects a 1C:EDT project directory and extracts its metadata description. */
+/**
+ * An [OnecSourcesInspector] for 1C:EDT projects.
+ */
 internal object EdtSourcesInspector : OnecSourcesInspector {
 
+    /**
+     * Returns `true` if [location] contains a 1C:EDT project descriptor.
+     */
     fun isEdtProject(location: File): Boolean = File(location, "DT-INF/PROJECT.PMF").isFile
 
     override fun inspect(location: File): EdtSources? {

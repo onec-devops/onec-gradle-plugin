@@ -2,13 +2,20 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Inspects a 1C source directory and extracts its metadata description. */
+/**
+ * Inspects a 1C:Enterprise source directory and extracts [OnecSources].
+ */
 internal interface OnecSourcesInspector {
 
+    /**
+     * Inspects [location] and returns the detected [OnecSources], or `null` if the directory is not recognized.
+     */
     fun inspect(location: File): OnecSources?
 }
 
-/** Dispatches source inspection across supported 1C source formats. */
+/**
+ * An [OnecSourcesInspector] that delegates across all supported source formats.
+ */
 internal object DefaultOnecSourcesInspector : OnecSourcesInspector {
 
     private val inspectors: List<OnecSourcesInspector> = listOf(

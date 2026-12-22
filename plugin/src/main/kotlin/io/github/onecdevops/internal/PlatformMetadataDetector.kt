@@ -1,12 +1,13 @@
 package io.github.onecdevops.internal
 
 import io.github.onecdevops.PlatformInstallationMetadata
-import io.github.onecdevops.ibcmdRelativePath
 import org.gradle.api.model.ObjectFactory
 import java.io.File
 import javax.inject.Inject
 
-/** Identifies local 1C:Enterprise platform installations and their versions. */
+/**
+ * An [InstallationMetadataDetector] for local 1C:Enterprise platform installations.
+ */
 internal open class PlatformMetadataDetector @Inject constructor(
     private val objects: ObjectFactory,
 ) : InstallationMetadataDetector {
@@ -18,7 +19,7 @@ internal open class PlatformMetadataDetector @Inject constructor(
         if (!platformLocation.resolve(ibcmdRelativePath()).isFile) return null
         val version = detectVersion(platformLocation) ?: return null
 
-        return PlatformInstallationMetadata(
+        return DefaultPlatformInstallationMetadata(
             version = version,
             location = objects.directoryProperty().fileValue(platformLocation).get()
         )

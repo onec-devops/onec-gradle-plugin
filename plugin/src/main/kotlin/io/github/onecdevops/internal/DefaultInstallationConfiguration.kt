@@ -2,7 +2,6 @@ package io.github.onecdevops.internal
 
 import org.gradle.api.provider.ProviderFactory
 
-/** Holds discovery settings and environment values for a product. */
 internal class DefaultInstallationConfiguration(
     private val providers: ProviderFactory,
     override val installationsFromEnvironment: Collection<String> = emptyList(),

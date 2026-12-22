@@ -1,14 +1,19 @@
 package io.github.onecdevops
 
-/** Provides access to the 1C:EDT command-line interface. */
-interface UsesEdtcli : UsesEdt, UsesExecOperations {
+/**
+ * Represents a task that invokes the 1C:EDT `1cedtcli` command-line interface.
+ */
+public interface UsesEdtcli : UsesEdt, UsesExecOperations {
 
-    fun edtcli(vararg args: String): String = edtcli(edt.get(), *args)
+    /**
+     * Runs `1cedtcli` from [edt] with the given [args] and returns the combined standard output and error output.
+     */
+    public fun edtcli(vararg args: String): String = edtcli(edt.get(), *args)
 }
 
 internal fun UsesExecOperations.edtcli(edt: EdtInstallationMetadata, vararg args: String): String =
     exec(
-        executable = edt.cli.asFile,
+        executable = edt.edtcli.asFile,
         command = "1cedtcli",
         args = args.toList(),
     )

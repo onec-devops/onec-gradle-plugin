@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Records an installation path and its provenance. */
+/**
+ * A candidate installation directory along with its discovery source.
+ */
 internal class InstallationLocation private constructor(
     val location: File,
     val source: String,

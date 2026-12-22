@@ -51,8 +51,8 @@ class InstallationQueryServiceTest {
 
     @Test
     fun `prefers the earlier installation for equal versions`() {
-        val first = PlatformInstallationMetadata("8.3.25.1633", home("first"))
-        val second = PlatformInstallationMetadata(first.version, home("second"))
+        val first = DefaultPlatformInstallationMetadata("8.3.25.1633", home("first"))
+        val second = DefaultPlatformInstallationMetadata(first.version, home("second"))
         val service = queryService(first, second)
 
         val selected = service.findMatchingInstallation(PlatformInstallationSpec("8.3.25")).get()
@@ -64,7 +64,7 @@ class InstallationQueryServiceTest {
     @CsvSource("2026.1, 2026.1.3", "2026.2, 2026.2.2")
     fun `selects the newest EDT installation for a version prefix`(requested: String, expected: String) {
         val edtInstallations = listOf("2025.2.6", "2026.1.3", "2026.1.1", "2026.2.2", "2026.2.1")
-            .map { EdtInstallationMetadata(it, home(it)) }
+            .map { DefaultEdtInstallationMetadata(it, home(it)) }
         val service = queryService(*edtInstallations.toTypedArray())
 
         val selected = service.findMatchingInstallation(EdtInstallationSpec(requested)).get()
@@ -78,7 +78,7 @@ class InstallationQueryServiceTest {
         // Use overlapping version prefixes so only the product type can rule out the newer candidate.
         val platform = platform(if (requestPlatform) "8.3.27.2342" else "8.3.27.2490")
         val edtVersion = if (requestPlatform) "8.3.28" else "8.3.27"
-        val edt = EdtInstallationMetadata(edtVersion, home(edtVersion))
+        val edt = DefaultEdtInstallationMetadata(edtVersion, home(edtVersion))
         val service = queryService(platform, edt)
         val spec = if (requestPlatform) PlatformInstallationSpec("8.3") else EdtInstallationSpec("8.3")
         val expected = if (requestPlatform) platform else edt
@@ -97,7 +97,7 @@ class InstallationQueryServiceTest {
         return InstallationQueryService(registry, project.providers)
     }
 
-    private fun platform(version: String) = PlatformInstallationMetadata(version, home(version))
+    private fun platform(version: String) = DefaultPlatformInstallationMetadata(version, home(version))
 
     private fun home(name: String) =
         project.objects.directoryProperty().fileValue(project.projectDir.resolve(name)).get()

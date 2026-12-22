@@ -1,9 +1,14 @@
 package io.github.onecdevops
 
-/** Provides access to the 1C:Enterprise infobase administration utility. */
-interface UsesIbcmd : UsesPlatform, UsesExecOperations {
+/**
+ * Represents a task that invokes the 1C:Enterprise `ibcmd` utility.
+ */
+public interface UsesIbcmd : UsesPlatform, UsesExecOperations {
 
-    fun ibcmd(vararg args: String) {
+    /**
+     * Runs `ibcmd` from [platform] with the given [args].
+     */
+    public fun ibcmd(vararg args: String) {
         val command = args.takeWhile { !it.startsWith("--") }.joinToString(" ")
 
         exec(

@@ -13,35 +13,58 @@ import org.gradle.api.tasks.*
 import java.io.File
 import javax.inject.Inject
 
-/** Builds a .cf, .cfe, .epf or .erf file from an XML dump or a 1C:EDT project. */
+/**
+ * Represents a task that builds a 1C:Enterprise artifact from an XML dump or a 1C:EDT project.
+ */
 @CacheableTask
-abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
+public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
 
     @get:Inject
     protected abstract val fileSystemOperations: FileSystemOperations
 
+    /**
+     * The directory containing the sources to build.
+     */
     @get:Internal
-    abstract val srcDir: DirectoryProperty
+    public abstract val srcDir: DirectoryProperty
 
+    /**
+     * The configured task input files from [srcDir] used to produce the build artifact.
+     */
     @get:InputFiles
     @get:SkipWhenEmpty
     @get:IgnoreEmptyDirectories
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    val sources: FileTree
+    public val sources: FileTree
         get() = srcDir.asFileTree
 
+    /**
+     * The requested 1C:EDT version or version prefix, for example `2026.2`.
+     *
+     * Used only for 1C:EDT projects when [edt] is not set.
+     *
+     * Default: [OnecExtension.edtVersion]
+     */
     @get:Internal
-    abstract val edtVersion: Property<String>
+    public abstract val edtVersion: Property<String>
 
+    /**
+     * The 1C:EDT installation configured explicitly for this task.
+     *
+     * Takes precedence over [edtVersion].
+     */
     @get:Internal
-    abstract val edt: Property<EdtInstallationMetadata>
+    public abstract val edt: Property<EdtInstallationMetadata>
 
     @get:ServiceReference(OnecInstallationService.NAME)
     internal abstract val installationService: Property<OnecInstallationService>
 
+    /**
+     * The resolved 1C:EDT installation, or `null` when [srcDir] is not a 1C:EDT project.
+     */
     @get:Nested
     @get:Optional
-    val resolvedEdt: EdtInstallationMetadata?
+    public val resolvedEdt: EdtInstallationMetadata?
         get() {
             if (!EdtSourcesInspector.isEdtProject(srcDir.get().asFile)) return null
             return edt.orNull ?: installationService.get().edtFor(
@@ -49,19 +72,35 @@ abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
             ).get()
         }
 
+    /**
+     * The directory of the empty file-based template infobase copied for the build.
+     *
+     * Default: [OnecCreateInfobaseTask.infobaseDir]
+     */
     // Recreating the empty template changes its files without changing the build result.
     @get:Internal
-    abstract val infobaseDir: DirectoryProperty
+    public abstract val infobaseDir: DirectoryProperty
 
+    /**
+     * The destination directory where the built artifact can be found.
+     *
+     * Default: `build/bin`
+     */
     @get:Internal
-    abstract val outputDirectory: DirectoryProperty
+    public abstract val outputDirectory: DirectoryProperty
 
+    /**
+     * The base name (without extension) of the produced artifact file.
+     */
     @get:Internal
-    abstract val baseName: Property<String>
+    public abstract val baseName: Property<String>
 
+    /**
+     * The output artifact file produced by this task.
+     */
     // Derive the extension here so source contents do not become configuration cache inputs.
     @get:OutputFile
-    val outputFile: File
+    public val outputFile: File
         get() {
             val extension = DefaultOnecSourcesInspector.inspect(srcDir.get().asFile)
                 ?.objectKind?.fileExtension
@@ -70,7 +109,7 @@ abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
         }
 
     @TaskAction
-    fun build() {
+    public fun build() {
         val exportDir = File(temporaryDir, "xml")
         val serverDataDir = File(temporaryDir, "standalone-server")
         val dbDataDir = File(serverDataDir, "db-data")
@@ -143,7 +182,7 @@ abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
         }
     }
 
-    /** Converts the 1C:EDT project to an XML dump and returns the directory ready for ibcmd import. */
+    // Converts the 1C:EDT project to an XML dump and returns the directory ready for ibcmd import.
     private fun exportEdtProject(sources: EdtSources, targetDir: File): File {
         // EDT locks its workspace and remembers imported projects between runs.
         val workspaceDir = File(temporaryDir, "workspace")

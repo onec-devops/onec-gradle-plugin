@@ -9,7 +9,9 @@ import java.io.IOException
 import java.util.Properties
 import javax.inject.Inject
 
-/** Identifies local 1C:EDT installations and their versions. */
+/**
+ * An [InstallationMetadataDetector] for local 1C:EDT installations.
+ */
 internal open class EdtMetadataDetector @Inject constructor(
     private val objects: ObjectFactory,
 ) : InstallationMetadataDetector {
@@ -24,7 +26,7 @@ internal open class EdtMetadataDetector @Inject constructor(
         val config = findConfig(edtLocation) ?: return null
         val version = detectVersion(config) ?: return null
 
-        return EdtInstallationMetadata(
+        return DefaultEdtInstallationMetadata(
             version = version,
             location = objects.directoryProperty().fileValue(edtLocation.toPath().toRealPath().toFile()).get()
         )

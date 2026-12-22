@@ -2,7 +2,9 @@ package io.github.onecdevops.internal
 
 import java.io.File
 
-/** Supplies candidate 1C:Enterprise platform locations from standard directories. */
+/**
+ * An [InstallationSupplier] that scans standard 1C:Enterprise platform directories.
+ */
 internal class PlatformInstallationSupplier(
     private val configuration: InstallationConfiguration,
     private val os: OperatingSystem = OperatingSystem.current(),
