@@ -57,7 +57,7 @@ class BuildFunctionalTest : FunctionalTest() {
     @Test
     fun `builds from another source directory`() {
         copySources("configuration", "cf")
-        buildFile.appendText("\nonec.srcDir = file('cf')")
+        buildFile.appendText("\nonec.sourceDirectory = file('cf')")
 
         runner("assemble").build()
 

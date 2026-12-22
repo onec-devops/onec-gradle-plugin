@@ -13,11 +13,11 @@ The plugin adds the following tasks to the project.
 
 Builds the project file in the `build/bin` directory.
 
-- Inputs: the files in `srcDir` and the full version of the platform in use, plus the 1C:EDT
-  version for a 1C:EDT project. If you install another platform build that matches
+- Inputs: the files in `sourceDirectory` and the full version of the platform in use, plus the
+  1C:EDT version for a 1C:EDT project. If you install another platform build that matches
   `platformVersion`, the file is rebuilt.
 - Output: a `.cf`, `.cfe`, `.epf`, or `.erf` file, depending on the source code.
-- Skipped as `NO-SOURCE` if `srcDir` is empty or doesn't exist.
+- Skipped as `NO-SOURCE` if `sourceDirectory` is empty or doesn't exist.
 - Cacheable in the build cache.
 - Builds in a copy of the infobase created by `onecCreateInfobase`, so that infobase stays empty.
 

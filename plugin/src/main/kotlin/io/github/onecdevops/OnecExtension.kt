@@ -43,5 +43,5 @@ public interface OnecExtension {
      *
      * Default: `src`
      */
-    public val srcDir: DirectoryProperty
+    public val sourceDirectory: DirectoryProperty
 }

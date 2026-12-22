@@ -53,9 +53,9 @@ and lets projects follow the best engineering practices.
    }
 
    onec {
-       platformVersion = "8.3.25"  // the version of the installed platform or its leading part
-       edtVersion = "2026.2"       // only for a 1C:EDT project
-       srcDir = file("src")        // the sources directory, src by default
+       platformVersion = "8.3.25"     // the version of the installed platform or its leading part
+       edtVersion = "2026.2"          // only for a 1C:EDT project
+       sourceDirectory = file("src")  // the sources directory, src by default
    }
    ```
 
