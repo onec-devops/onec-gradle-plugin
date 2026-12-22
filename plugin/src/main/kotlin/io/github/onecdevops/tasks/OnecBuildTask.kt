@@ -3,8 +3,8 @@ package io.github.onecdevops.tasks
 import io.github.onecdevops.dsl.OnecExtension
 import io.github.onecdevops.installations.EdtInstallationMetadata
 import io.github.onecdevops.installations.internal.OnecInstallationService
+import io.github.onecdevops.installations.internal.missingEdtVersionException
 import io.github.onecdevops.internal.sources.*
-import io.github.onecdevops.missingEdtVersionException
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.InvalidUserDataException
