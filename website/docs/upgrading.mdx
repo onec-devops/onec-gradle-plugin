@@ -18,6 +18,18 @@ For the full list of changes in each version, including new features and fixes, 
 
 ## Upgrading to 0.3.0 {/* #upgrade-to-0-3-0 */}
 
+### Directory Properties Renamed {/* #directory-properties-renamed */}
+
+The directory properties of the `onec` block and tasks have been renamed. Builds that set the old
+names fail during configuration.
+
+| Old name | New name | Where |
+|---|---|---|
+| `srcDir` | `sourceDirectory` | `onec` block, `OnecBuildTask` |
+| `infobaseDir` | `infobaseDirectory` | `OnecBuildTask`, `OnecCreateInfobaseTask` |
+
+To fix this, rename these properties in your build scripts.
+
 ### Platform Lookup Properties Renamed {/* #platform-properties-renamed */}
 
 The Gradle properties that the plugin uses to find the platform have been renamed, and the old

@@ -22,26 +22,26 @@ public abstract class OnecCreateInfobaseTask : DefaultTask(), UsesIbcmd {
      * The destination directory for the created infobase.
      */
     @get:OutputDirectory
-    public abstract val infobaseDir: DirectoryProperty
+    public abstract val infobaseDirectory: DirectoryProperty
 
     @TaskAction
     public fun create() {
-        val serverDataDir = File(temporaryDir, "standalone-server")
+        val serverDataDirectory = File(temporaryDir, "standalone-server")
 
         fileSystemOperations.delete {
-            it.delete(infobaseDir, serverDataDir)
+            it.delete(infobaseDirectory, serverDataDirectory)
         }
 
         try {
             ibcmd(
                 "infobase",
                 "create",
-                "--data=$serverDataDir",
-                "--db-path=${infobaseDir.get().asFile}",
+                "--data=$serverDataDirectory",
+                "--db-path=${infobaseDirectory.get().asFile}",
             )
         } finally {
             fileSystemOperations.delete {
-                it.delete(serverDataDir)
+                it.delete(serverDataDirectory)
             }
         }
     }

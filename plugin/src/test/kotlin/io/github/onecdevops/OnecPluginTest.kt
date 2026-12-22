@@ -57,12 +57,12 @@ class OnecPluginTest {
         val customInfobase = project.layout.buildDirectory.dir("custom-ib")
         val customTask = project.tasks.register("customBuild", OnecBuildTask::class.java) { task ->
             task.outputDirectory.set(customOut)
-            task.infobaseDir.set(customInfobase)
+            task.infobaseDirectory.set(customInfobase)
         }
 
         project.plugins.apply("io.github.onec-devops.onec")
 
         assertEquals(customOut.get().asFile, customTask.get().outputDirectory.get().asFile)
-        assertEquals(customInfobase.get().asFile, customTask.get().infobaseDir.get().asFile)
+        assertEquals(customInfobase.get().asFile, customTask.get().infobaseDirectory.get().asFile)
     }
 }

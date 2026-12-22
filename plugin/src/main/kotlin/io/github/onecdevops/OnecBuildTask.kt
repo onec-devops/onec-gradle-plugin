@@ -26,17 +26,17 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
      * The directory containing the sources to build.
      */
     @get:Internal
-    public abstract val srcDir: DirectoryProperty
+    public abstract val sourceDirectory: DirectoryProperty
 
     /**
-     * The configured task input files from [srcDir] used to produce the build artifact.
+     * The configured task input files from [sourceDirectory] used to produce the build artifact.
      */
     @get:InputFiles
     @get:SkipWhenEmpty
     @get:IgnoreEmptyDirectories
     @get:PathSensitive(PathSensitivity.RELATIVE)
     public val sources: FileTree
-        get() = srcDir.asFileTree
+        get() = sourceDirectory.asFileTree
 
     /**
      * The requested 1C:EDT version or version prefix, for example `2026.2`.
@@ -60,13 +60,13 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
     internal abstract val installationService: Property<OnecInstallationService>
 
     /**
-     * The resolved 1C:EDT installation, or `null` when [srcDir] is not a 1C:EDT project.
+     * The resolved 1C:EDT installation, or `null` when [sourceDirectory] is not a 1C:EDT project.
      */
     @get:Nested
     @get:Optional
     public val resolvedEdt: EdtInstallationMetadata?
         get() {
-            if (!EdtSourcesInspector.isEdtProject(srcDir.get().asFile)) return null
+            if (!EdtSourcesInspector.isEdtProject(sourceDirectory.get().asFile)) return null
             return edt.orNull ?: installationService.get().edtFor(
                 edtVersion.orNull ?: throw missingEdtVersionException()
             ).get()
@@ -75,11 +75,11 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
     /**
      * The directory of the empty file-based template infobase copied for the build.
      *
-     * Default: [OnecCreateInfobaseTask.infobaseDir]
+     * Default: [OnecCreateInfobaseTask.infobaseDirectory]
      */
     // Recreating the empty template changes its files without changing the build result.
     @get:Internal
-    public abstract val infobaseDir: DirectoryProperty
+    public abstract val infobaseDirectory: DirectoryProperty
 
     /**
      * The destination directory where the built artifact can be found.
@@ -102,7 +102,7 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
     @get:OutputFile
     public val outputFile: File
         get() {
-            val extension = DefaultOnecSourcesInspector.inspect(srcDir.get().asFile)
+            val extension = DefaultOnecSourcesInspector.inspect(sourceDirectory.get().asFile)
                 ?.objectKind?.fileExtension
                 ?: OnecSources.ObjectKind.CONFIGURATION.fileExtension
             return outputDirectory.file("${baseName.get()}.$extension").get().asFile
@@ -110,33 +110,33 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
 
     @TaskAction
     public fun build() {
-        val exportDir = File(temporaryDir, "xml")
-        val serverDataDir = File(temporaryDir, "standalone-server")
-        val dbDataDir = File(serverDataDir, "db-data")
-        val sourcesDir = srcDir.get().asFile
-        val onecSources = DefaultOnecSourcesInspector.inspect(sourcesDir)
-            ?: throw InvalidUserDataException("No valid 1C sources found in '$sourcesDir'")
+        val exportDirectory = File(temporaryDir, "xml")
+        val serverDataDirectory = File(temporaryDir, "standalone-server")
+        val databaseDataDirectory = File(serverDataDirectory, "db-data")
+        val sourceDirectory = this.sourceDirectory.get().asFile
+        val onecSources = DefaultOnecSourcesInspector.inspect(sourceDirectory)
+            ?: throw InvalidUserDataException("No valid 1C sources found in '$sourceDirectory'")
         val output = outputDirectory.file("${baseName.get()}.${onecSources.objectKind.fileExtension}").get().asFile
 
         fileSystemOperations.delete {
-            it.delete(exportDir, serverDataDir, output)
+            it.delete(exportDirectory, serverDataDirectory, output)
         }
 
         try {
-            val sourceDir = when (onecSources) {
+            val xmlDirectory = when (onecSources) {
                 is XmlSources -> onecSources.location
-                is EdtSources -> exportEdtProject(onecSources, exportDir)
+                is EdtSources -> exportEdtProject(onecSources, exportDirectory)
             }
             val extensionName = onecSources.name.takeIf { onecSources.objectKind == OnecSources.ObjectKind.EXTENSION }
 
             fileSystemOperations.copy {
-                it.from(infobaseDir)
-                it.into(dbDataDir)
+                it.from(infobaseDirectory)
+                it.into(databaseDataDirectory)
             }
 
             val infobaseArgs = listOfNotNull(
-                "--data=$serverDataDir",
-                "--db-path=$dbDataDir",
+                "--data=$serverDataDirectory",
+                "--db-path=$databaseDataDirectory",
                 extensionName?.let { "--extension=$it" },
             )
 
@@ -150,7 +150,7 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
                         "infobase", "config", "import",
                         *infobaseArgs.toTypedArray(),
                         "--out=${output.path}",
-                        sourceDir.path,
+                        xmlDirectory.path,
                     )
                 }
 
@@ -161,7 +161,7 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
                     ibcmd(
                         "infobase", "config", "import",
                         *infobaseArgs.toTypedArray(),
-                        sourceDir.path,
+                        xmlDirectory.path,
                     )
 
                     ibcmd(
@@ -177,19 +177,19 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
             throw e
         } finally {
             fileSystemOperations.delete {
-                it.delete(exportDir, serverDataDir)
+                it.delete(exportDirectory, serverDataDirectory)
             }
         }
     }
 
     // Converts the 1C:EDT project to an XML dump and returns the directory ready for ibcmd import.
-    private fun exportEdtProject(sources: EdtSources, targetDir: File): File {
+    private fun exportEdtProject(sources: EdtSources, targetDirectory: File): File {
         // EDT locks its workspace and remembers imported projects between runs.
-        val workspaceDir = File(temporaryDir, "workspace")
+        val workspaceDirectory = File(temporaryDir, "workspace")
         val scriptFile = File(temporaryDir, "export.txt")
 
         fileSystemOperations.delete {
-            it.delete(workspaceDir, scriptFile)
+            it.delete(workspaceDirectory, scriptFile)
         }
 
         // Import explicitly because an implicit import during export can omit BSL modules.
@@ -197,33 +197,33 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
         scriptFile.writeText(
             """
             import --project "${sources.location.invariantSeparatorsPath}"
-            export --project-name "${sources.projectName}" --configuration-files "${targetDir.invariantSeparatorsPath}"
+            export --project-name "${sources.projectName}" --configuration-files "${targetDirectory.invariantSeparatorsPath}"
             """.trimIndent()
         )
 
         try {
             val output = edtcli(
                 checkNotNull(resolvedEdt) { "1C:EDT installation was not resolved for '${sources.location}'" },
-                "-data", workspaceDir.path,
+                "-data", workspaceDirectory.path,
                 "-vmargs", "-Dfile.encoding=UTF-8",
                 "-file", scriptFile.path,
             )
 
             // On Linux the CLI can exit successfully even when a script command fails.
-            if (targetDir.list().isNullOrEmpty()) {
+            if (targetDirectory.list().isNullOrEmpty()) {
                 throw GradleException("1cedtcli export exported nothing:\n$output")
             }
         } finally {
             fileSystemOperations.delete {
-                it.delete(workspaceDir, scriptFile)
+                it.delete(workspaceDirectory, scriptFile)
             }
         }
 
         // ibcmd expects the kind-specific subdirectory for an external object exported from 1C:EDT.
         return when (sources.objectKind) {
-            OnecSources.ObjectKind.EXTERNAL_DATA_PROCESSOR -> File(targetDir, "ExternalDataProcessors")
-            OnecSources.ObjectKind.EXTERNAL_REPORT -> File(targetDir, "ExternalReports")
-            else -> targetDir
+            OnecSources.ObjectKind.EXTERNAL_DATA_PROCESSOR -> File(targetDirectory, "ExternalDataProcessors")
+            OnecSources.ObjectKind.EXTERNAL_REPORT -> File(targetDirectory, "ExternalReports")
+            else -> targetDirectory
         }
     }
 }

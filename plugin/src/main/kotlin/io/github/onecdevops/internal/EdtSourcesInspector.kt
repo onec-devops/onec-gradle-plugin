@@ -46,9 +46,9 @@ internal object EdtSourcesInspector : OnecSourcesInspector {
     private fun findSingleExternalObjectFile(location: File): File {
         val mdoFiles = File(location, "src")
             .listFiles(File::isDirectory).orEmpty().sorted()
-            .flatMap { kindDir ->
-                kindDir.listFiles(File::isDirectory).orEmpty().sorted().mapNotNull { objectDir ->
-                    objectDir.listFiles { file -> file.isFile && file.extension == "mdo" }
+            .flatMap { kindDirectory ->
+                kindDirectory.listFiles(File::isDirectory).orEmpty().sorted().mapNotNull { objectDirectory ->
+                    objectDirectory.listFiles { file -> file.isFile && file.extension == "mdo" }
                         .orEmpty()
                         .minOrNull()
                 }

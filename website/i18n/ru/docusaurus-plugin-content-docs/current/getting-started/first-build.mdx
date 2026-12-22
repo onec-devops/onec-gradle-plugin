@@ -205,7 +205,7 @@ my-project/
 
 :::
 
-Если выгрузка уже есть в другом каталоге, его можно указать в `srcDir`:
+Если выгрузка уже есть в другом каталоге, его можно указать в `sourceDirectory`:
 
 <Tabs groupId="gradle-dsl">
 <TabItem value="kotlin" label="Kotlin">
@@ -213,7 +213,7 @@ my-project/
 ```kotlin title="build.gradle.kts"
 onec {
     platformVersion = "8.3.25"
-    srcDir = file("configuration")
+    sourceDirectory = file("configuration")
 }
 ```
 
@@ -223,7 +223,7 @@ onec {
 ```groovy title="build.gradle"
 onec {
     platformVersion = '8.3.25'
-    srcDir = file('configuration')
+    sourceDirectory = file('configuration')
 }
 ```
 

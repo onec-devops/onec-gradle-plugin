@@ -203,7 +203,7 @@ and causes merge conflicts.
 
 :::
 
-If the dump is already in another directory, point `srcDir` to it:
+If the dump is already in another directory, point `sourceDirectory` to it:
 
 <Tabs groupId="gradle-dsl">
 <TabItem value="kotlin" label="Kotlin">
@@ -211,7 +211,7 @@ If the dump is already in another directory, point `srcDir` to it:
 ```kotlin title="build.gradle.kts"
 onec {
     platformVersion = "8.3.25"
-    srcDir = file("configuration")
+    sourceDirectory = file("configuration")
 }
 ```
 
@@ -221,7 +221,7 @@ onec {
 ```groovy title="build.gradle"
 onec {
     platformVersion = '8.3.25'
-    srcDir = file('configuration')
+    sourceDirectory = file('configuration')
 }
 ```
 

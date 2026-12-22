@@ -58,23 +58,23 @@ public class OnecPlugin : Plugin<Project> {
         val binDirectory = buildDirectory.dir("bin")
         val infobase = project.tasks.register("onecCreateInfobase", OnecCreateInfobaseTask::class.java) { task ->
             task.description = "Creates the infobase used as a template by the builds."
-            task.infobaseDir.convention(buildDirectory.dir("infobases/build"))
+            task.infobaseDirectory.convention(buildDirectory.dir("infobases/build"))
         }
         project.tasks.withType(OnecBuildTask::class.java).configureEach { task ->
             task.group = "build"
             task.edtVersion.convention(onec.edtVersion)
-            task.infobaseDir.convention(infobase.flatMap { it.infobaseDir })
-            // infobaseDir is @Internal, so Gradle does not infer the task dependency from its provider.
+            task.infobaseDirectory.convention(infobase.flatMap { it.infobaseDirectory })
+            // infobaseDirectory is @Internal, so Gradle does not infer the task dependency from its provider.
             task.dependsOn(infobase)
             task.outputDirectory.convention(binDirectory)
         }
 
         // A project builds one file; like a jar, it is named after base.archivesName, the project name by default.
-        onec.srcDir.convention(project.layout.projectDirectory.dir("src"))
+        onec.sourceDirectory.convention(project.layout.projectDirectory.dir("src"))
         val archivesName = project.extensions.getByType(BasePluginExtension::class.java).archivesName
         val build = project.tasks.register("onecBuild", OnecBuildTask::class.java) { task ->
             task.description = "Builds the project into a .cf, .cfe, .epf or .erf file."
-            task.srcDir.convention(onec.srcDir)
+            task.sourceDirectory.convention(onec.sourceDirectory)
             task.baseName.convention(archivesName)
         }
         project.tasks.named("assemble") { it.dependsOn(build) }
