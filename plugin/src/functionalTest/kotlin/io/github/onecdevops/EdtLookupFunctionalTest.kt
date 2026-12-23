@@ -152,6 +152,13 @@ class EdtLookupFunctionalTest : FunctionalTest() {
     }
 
     @Test
+    fun `does not resolve 1C EDT during configuration on dry run`() {
+        val result = runner("onecBuild", "--dry-run").build()
+
+        assertContains(result.output, ":onecBuild SKIPPED")
+    }
+
+    @Test
     fun `does not resolve 1C EDT for an XML project even when edtVersion is set`() {
         projectDir.resolve("src").deleteRecursively()
         copySources("configuration", "src")

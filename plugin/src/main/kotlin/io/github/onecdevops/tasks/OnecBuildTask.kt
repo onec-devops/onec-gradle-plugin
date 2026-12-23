@@ -63,18 +63,12 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
     @get:ServiceReference(OnecInstallationService.NAME)
     internal abstract val installationService: Property<OnecInstallationService>
 
-    /**
-     * The resolved 1C:EDT installation, or `null` when [sourceDirectory] is not a 1C:EDT project.
-     */
-    @get:Nested
+    // Track only the version as @Input so Gradle evaluates it at execution time
+    // instead of during task graph construction.
+    @get:Input
     @get:Optional
-    public val resolvedEdt: EdtInstallationMetadata?
-        get() {
-            if (!EdtSourcesInspector.isEdtProject(sourceDirectory.get().asFile)) return null
-            return edt.orNull ?: installationService.get().edtFor(
-                edtVersion.orNull ?: throw missingEdtVersionException()
-            ).get()
-        }
+    internal val resolvedEdtVersion: String?
+        get() = resolveEdt()?.version
 
     /**
      * The directory of the empty file-based template infobase copied for the build.
@@ -207,7 +201,7 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
 
         try {
             val output = edtcli(
-                checkNotNull(resolvedEdt) { "1C:EDT installation was not resolved for '${sources.location}'" },
+                checkNotNull(resolveEdt()) { "1C:EDT installation was not resolved for '${sources.location}'" },
                 "-data", workspaceDirectory.path,
                 "-vmargs", "-Dfile.encoding=UTF-8",
                 "-file", scriptFile.path,
@@ -229,5 +223,13 @@ public abstract class OnecBuildTask : DefaultTask(), UsesIbcmd {
             OnecSources.ObjectKind.EXTERNAL_REPORT -> File(targetDirectory, "ExternalReports")
             else -> targetDirectory
         }
+    }
+
+    private fun resolveEdt(): EdtInstallationMetadata? {
+        val location = sourceDirectory.orNull?.asFile ?: return null
+        if (!EdtSourcesInspector.isEdtProject(location)) return null
+        return edt.orNull ?: installationService.get().edtFor(
+            edtVersion.orNull ?: throw missingEdtVersionException()
+        ).get()
     }
 }
